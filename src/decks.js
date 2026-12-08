@@ -1,5 +1,16 @@
 import { LIMITS, validManifest } from './live/protocol.js';
 
+// Canvas may silently export PNG when the requested encoder is unavailable.
+function encodeSlide(canvas, quality) {
+  const first = canvas.toDataURL('image/webp', quality);
+  if (first.startsWith('data:image/webp;base64,')) return first;
+  const fallback = canvas.toDataURL('image/jpeg', quality);
+  if (fallback.startsWith('data:image/jpeg;base64,')) return fallback;
+  if (first.startsWith('data:image/png;base64,')) return first;
+  if (fallback.startsWith('data:image/png;base64,')) return fallback;
+  throw Error('This browser could not render a slide image.');
+}
+
 export async function importDeck(file, progress) {
   const format = file.name.split('.').pop().toUpperCase();
   if (!['PDF','PPTX'].includes(format)) throw Error('Choose a PDF or a PowerPoint .pptx file.');
@@ -32,8 +43,7 @@ export async function importDeck(file, progress) {
         if (!Number.isFinite(aspect) || aspect<0.1 || aspect>10) throw Error('Unsupported slide dimensions.');
         await renderer.renderSlide(n-1,canvas,Math.round(1600*Math.min(aspect,1)));
       }
-      const image = canvas.toDataURL('image/webp',0.87);
-      if (!image.startsWith('data:image/webp;base64,')) throw Error('This browser needs WebP support to prepare slides.');
+      const image = encodeSlide(canvas,0.87);
       slides['p'+n]=image; size+=image.length; canvas.width=canvas.height=1;
       if (size>LIMITS.encoded) throw Error('The rendered deck exceeds 12 MiB. Compress the images or split the deck.');
       await new Promise(resolve=>setTimeout(resolve,0));
@@ -60,11 +70,11 @@ export function sampleDeck() {
     g.fillStyle='#203539';g.font='600 28px system-ui';g.fillText('SLIDECAST   /   SAMPLE DECK',74,94);
     g.font='600 76px system-ui';g.fillText(title,74,455);g.font='32px system-ui';g.fillText(caption,77,521);
     g.font='24px monospace';g.fillText('0'+(i+1)+' / 03',76,655);
-    slides['p'+(i+1)]=c.toDataURL('image/webp',0.9);
+    slides['p'+(i+1)]=encodeSlide(c,0.9);
   }
   return {manifest:{id:'slidecast-sample-v1',title:'Slidecast sample deck',format:'DEMO',count:3},slides};
 }
 export function validatePublicSlide(image) {
-  return typeof image==='string' && image.length<=LIMITS.encoded && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(image);
+  return typeof image==='string' && image.length<=LIMITS.encoded && /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(image);
 }
 export { validManifest };

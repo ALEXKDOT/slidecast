@@ -38,7 +38,7 @@
         },
         "state": {
           ".read": true,
-          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && (root.child('presentations/main/meta').child('active').val() == false || root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000)",
           ".validate": "newData.hasChildren(['schemaVersion', 'clientId', 'sessionId', 'revision', 'updatedAt', 'siteStateJson', 'vertical', 'scrollAreasJson'])",
           "schemaVersion": {
             ".validate": "newData.val() == 1"
@@ -113,7 +113,7 @@
           }
         },
         "deck": {
-          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000 && root.child('presentations/main/meta').child('active').val() == false",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('active').val() == false",
           ".validate": "newData.hasChildren(['manifest', 'slides', 'clientId', 'sessionId'])",
           "manifest": {
             ".read": true,
@@ -138,7 +138,7 @@
             ".validate": "newData.hasChild('p1')",
             "$page": {
               ".read": true,
-              ".validate": "$page.matches(/^p([1-9]|[1-9][0-9]|1[01][0-9]|120)$/) && newData.isString() && newData.val().length <= 10485760 && newData.val().beginsWith('data:image/webp;base64,')"
+              ".validate": "$page.matches(/^p([1-9]|[1-9][0-9]|1[01][0-9]|120)$/) && newData.isString() && newData.val().length <= 10485760 && (newData.val().beginsWith('data:image/webp;base64,') || newData.val().beginsWith('data:image/jpeg;base64,') || newData.val().beginsWith('data:image/png;base64,'))"
             }
           },
           "clientId": {

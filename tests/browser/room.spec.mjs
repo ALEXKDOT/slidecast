@@ -16,3 +16,21 @@ test('one local deck survives a failed replacement and fits narrow screens',asyn
  await expect(page.getByRole('alert')).toContainText('Choose a PDF');await expect(page.getByRole('img',{name:/slide 1 of 3/})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+for (const fallback of ['jpeg','png']) {
+ test('sample and uploaded slides work with a '+fallback+' canvas encoder',async({page})=>{
+   await page.addInitScript(preferred=>{
+     const encode=HTMLCanvasElement.prototype.toDataURL;
+     HTMLCanvasElement.prototype.toDataURL=function(type,quality) {
+       if (type==='image/webp' || (preferred==='png' && type==='image/jpeg')) return encode.call(this,'image/png');
+       return encode.call(this,type,quality);
+     };
+   },fallback);
+   await page.goto('/?presenter=1');
+   await page.getByRole('button',{name:'Try a sample deck'}).click();
+   const prefix=new RegExp('^data:image/'+fallback+';base64,');
+   await expect(page.getByRole('img',{name:/Slidecast sample deck, slide 1 of 3/})).toHaveAttribute('src',prefix);
+   await page.locator('input[type=file]').setInputFiles(resolve('tests/fixtures/two-pages.pdf'));
+   await expect(page.getByRole('img',{name:/two-pages.pdf, slide 1 of 2/})).toHaveAttribute('src',prefix);
+ });
+}

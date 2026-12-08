@@ -28,3 +28,24 @@ test('reconnect arms handlers and republishes the complete snapshot',async()=>{
 test('audiences never publish or claim sessions',async()=>{
  const {session,writes}=fixture(),s=session('a',false);await assert.rejects(s.start(deck));s.publish();s.point(0,0,true);assert.deepEqual(writes,[]);
 });
+test('a fresh tab starts the published sample with a state-only write',async()=>{
+ const {session,data,writes}=fixture(),s=session('a');
+ const shared={manifest:deck.manifest};data.deck=deck;
+ await s.start(shared);
+ assert.deepEqual(writes,['inactive','state','active']);
+ assert.strictEqual(data.deck,deck);assert.equal(data.state.sessionId,data.meta.sessionId);
+});
+test('a transient initial-state denial retries once under the same reservation',async()=>{
+ const {session,data,writes}=fixture(),s=session('a');
+ const set=s.io.set;let attempts=0;
+ s.io.set=async(k,v)=>{if(k==='state' && ++attempts===1)throw Error('PERMISSION_DENIED');await set(k,v);};
+ await s.start({manifest:deck.manifest});
+ assert.equal(attempts,2);assert.equal(data.meta.active,true);assert.equal(data.state.sessionId,data.meta.sessionId);
+ assert.equal(writes.filter(v=>v==='active').length,1);
+});
+test('a rejected startup cannot reclaim the room from a new presenter',async()=>{
+ const {session,data}=fixture(),s=session('a');let attempts=0;
+ s.io.set=async()=>{attempts++;data.meta={...data.meta,presenterClientId:'b',sessionId:'other'};throw Error('PERMISSION_DENIED');};
+ await assert.rejects(s.start({manifest:deck.manifest}),/Starting the shared deck failed/);
+ assert.equal(attempts,1);assert.equal(data.meta.presenterClientId,'b');assert.equal(s.intent,false);
+});

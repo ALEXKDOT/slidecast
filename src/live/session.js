@@ -80,9 +80,8 @@ export class Session {
       this.meta=await this.io.changeMeta(m=>held(m,this.now()) ? undefined : claim);
       this.lease=lease; this.sequence=0; this.revision=0;
       phase='Registering disconnect protection'; await this.arm();
-      const batch={state:this.snapshot()};
-      if(deck.slides) batch.deck={...deck,clientId:this.clientId,sessionId:lease};
-      phase='Publishing the deck and first slide'; await this.io.batch(batch);
+      phase=deck.slides ? 'Publishing the deck and first slide' : 'Starting the shared deck';
+      await this.publishInitialView(deck);
       phase='Activating the broadcast';
       this.meta=await this.ownedChange({active:true,heartbeatAt:this.io.time()});
       this.intent=true;
@@ -92,6 +91,27 @@ export class Session {
       }
       this.release(); throw Error(phase+' failed. '+e.message,{cause:e});
     } finally { this.busy=false; this.changed(); }
+  }
+  async publishInitialView(deck) {
+    const lease = this.lease;
+    const write = () => {
+      const state = this.snapshot();
+      if (!deck.slides) return this.io.set('state', state);
+      const {manifest, slides} = deck;
+      return this.io.batch({state, deck: {manifest, slides, clientId: this.clientId, sessionId: lease}});
+    };
+    try {
+      await write();
+    } catch (error) {
+      // A transient denial can arrive as the connection or its claim is being renewed.
+      // Never retry after stop or takeover, and never claim the room a second time.
+      if (!/permission[_ -]denied/i.test(String(error.code || error.message)) ||
+          !this.connected || !this.authorized) throw error;
+      const current = await this.io.read('meta');
+      if (!sameOwner(current, this.clientId, lease) || current.active || current.endedAt !== 0) throw error;
+      await this.beat();
+      await write();
+    }
   }
   async resume() {
     if(this.busy || !this.intent || !this.authorized) return;
