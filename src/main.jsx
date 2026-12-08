@@ -137,11 +137,11 @@ function App() {
     <main><div className="titlebar"><div><p className="kicker">PRESENTATION ROOM</p><h1>{presenter?'Presenter desk':'Viewing room'}</h1></div><button className="secondary copy" onClick={copyLink}>{copied?<Check/>:<Link2/>}{copied?'Copied':'Copy audience link'}</button></div>
     <div className="layout"><section className="viewer" aria-label="Presentation viewer">
     <div className="viewer-head"><div className="file-title"><span className="tiny-square"/>{m?m.title:'Presentation'}</div><span className="format">{m?m.format:'NO FILE'}</span></div>
-    <div className={'content '+(drag?'dragging':'')} inert={following||undefined}
+    <div className={'content '+(drag?'dragging ':'')+(following?'follow-lock':'')}
       onDragOver={e=>{e.preventDefault();if(!following&&!busy&&!session?.intent)setDrag(true);}}
       onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrag(false);}}
       onDrop={e=>{e.preventDefault();setDrag(false);void openFiles(e.dataTransfer.files);}}>
-    <input ref={fileInput} type="file" aria-label="Open presentation file" accept=".pdf,.pptx" hidden onChange={e=>void openFiles(e.target.files)}/>
+    <input ref={fileInput} disabled={following||busy} type="file" aria-label="Open presentation file" accept=".pdf,.pptx" hidden onChange={e=>void openFiles(e.target.files)}/>
     {m?<div className="stage" ref={stage}><div className="plane" style={{minWidth:'100%',minHeight:'100%'}}><div className="image-frame" ref={frame} style={{width:Math.max(1,size[0]*scale),height:Math.max(1,size[1]*scale)}}>
       {image?<img src={image} alt={m.title+', slide '+view.slide+' of '+m.count} onLoad={e=>{
         setSize([e.currentTarget.naturalWidth,e.currentTarget.naturalHeight]);const a=remoteArea.current;
@@ -150,6 +150,7 @@ function App() {
       <div className="empty"><div className="paper-stack" aria-hidden="true"><i/><i/><div className="paper"><div className="paper-lines"/><span/></div></div>
       <h2>{status||'Open a presentation'}</h2><p>Drop a PowerPoint or PDF here to preview it.</p>
       <button className="primary" disabled={busy} onClick={()=>fileInput.current.click()}><Upload/>Choose a file</button><button className="sample" disabled={busy} onClick={sample}>Try a sample deck <ArrowRight size={15}/></button></div>}
+    {following&&<div className="follow-shield" aria-hidden="true"/>}
     </div>
     <div className="toolbar" data-controls inert={following||undefined}><button aria-label="Previous slide" disabled={!m||view.slide<=1||busy} onClick={()=>step(-1)}><ChevronLeft/></button>
       <span className="counter">{m?view.slide:'–'} <span>/</span> {m?m.count:'–'}</span>

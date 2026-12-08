@@ -1,6 +1,7 @@
 import { build, context } from 'esbuild';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -28,5 +29,14 @@ if (process.argv.includes('--serve')) {
   console.log('Slidecast at http://127.0.0.1:'+port);
 } else {
   await build(options);
+  let html = await readFile('dist/index.html','utf8');
+  for (const ext of ['js','css']) {
+    const old = 'assets/app.'+ext;
+    const digest = createHash('sha256').update(await readFile('dist/'+old)).digest('hex').slice(0,12);
+    const file = 'assets/app-'+digest+'.'+ext;
+    await rename('dist/'+old,'dist/'+file);
+    html = html.replace('./'+old,'./'+file);
+  }
+  await writeFile('dist/index.html',html);
   console.log('Built GitHub Pages site in dist/');
 }

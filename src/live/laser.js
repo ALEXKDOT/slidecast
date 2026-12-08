@@ -7,7 +7,7 @@ export function attachLaser({session,frame,dot,enabled,toggle,following}) {
     if(p) {dot.style.left=(p.xRatio*100)+'%'; dot.style.top=(p.yRatio*100)+'%';}
   }
   function hide() {
-    clearTimeout(sendTimer); clearTimeout(idleTimer);
+    clearTimeout(sendTimer); sendTimer=undefined; clearTimeout(idleTimer);
     if(pending || !dot.hidden) session.point(0,0,false);
     pending=null; paint(null);
   }
