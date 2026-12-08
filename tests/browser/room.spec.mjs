@@ -10,7 +10,7 @@ for(const [file,format] of [['two-pages.pdf','PDF'],['two-slides.pptx','PPTX']])
  });
 }
 test('one local deck survives a failed replacement and fits narrow screens',async({page})=>{
- await page.setViewportSize({width:375,height:780});await page.goto('/');await page.getByRole('button',{name:'Try a sample deck'}).click();
+ await page.setViewportSize({width:375,height:780});await page.goto('/?presenter=1');await page.getByRole('button',{name:'Try a sample deck'}).click();
  await expect(page.getByRole('img',{name:/slide 1 of 3/})).toBeVisible();
  await page.locator('input[type=file]').setInputFiles({name:'bad.txt',mimeType:'text/plain',buffer:Buffer.from('sample')});
  await expect(page.getByRole('alert')).toContainText('Choose a PDF');await expect(page.getByRole('img',{name:/slide 1 of 3/})).toBeVisible();

@@ -4,8 +4,10 @@ A single presentation room for sharing a PowerPoint or PDF live. [Audience room]
 
 1. Open the presenter desk and choose one PDF or PPTX. Use the arrows to check the slides.
 2. Sign in with the authorized Google account and select **Start presenting**.
-3. Copy the audience link. Anyone with the link can follow without an account, explore independently, and rejoin the current slide. Use **L** for the laser or the arrow keys to advance.
+3. Copy the audience link. Anyone with the link can follow without an account, explore independently, and rejoin the current slide. On the presenter desk, use **L** for the laser or the arrow keys to advance.
 4. Select **Stop presenting** before replacing a deck or signing out. The last shared deck stays available until the next broadcast replaces it. A newly chosen file remains a private local preview until you start.
+
+The audience room opens directly to the shared deck. While following, viewers see a slide counter, **Explore locally**, and **Enter fullscreen**. Browsing independently reveals the slide arrows. File selection and replacement are available only on the presenter desk. Fullscreen fits the slide to the display with a slim control bar. Browsers that restrict native fullscreen use the available browser viewport.
 
 The browser renders slides to static images. Only the rendered images and deck filename are shared. Speaker notes, slide animations, video, transitions and editable source files are excluded. For precise PowerPoint typography or complex diagrams, export a PDF. The importer accepts up to 120 pages, 40 MiB per source and 12 MiB of encoded slide images. Each viewer fetches individual pages. Public viewers can retain anything previously shared.
 
