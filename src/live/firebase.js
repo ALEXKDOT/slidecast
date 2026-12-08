@@ -23,7 +23,9 @@ export async function connectFirebase(presenter) {
     },
     async onDrop(key,value) {
       const handle = dbSdk.onDisconnect(path(key));
-      await handle.set(value); return ()=>handle.cancel();
+      if (key==='meta') await handle.update(value);
+      else await handle.set(value);
+      return ()=>handle.cancel();
     },
     watchAuth(cb) { return authSdk.onAuthStateChanged(auth,cb); },
     login() { return authSdk.signInWithPopup(auth,new authSdk.GoogleAuthProvider()); },

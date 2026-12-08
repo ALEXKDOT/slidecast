@@ -62,7 +62,7 @@ export class Session {
     return {schemaVersion:1,clientId:this.clientId,sessionId:this.lease,sequence:++this.sequence,xRatio:x,yRatio:y,visible,updatedAt:this.io.time()};
   }
   async arm() {
-    const stopped={...this.meta,active:false,endedAt:this.io.time(),disconnectedAt:this.io.time()};
+    const stopped={presenterClientId:this.clientId,sessionId:this.lease,active:false,endedAt:this.io.time(),disconnectedAt:this.io.time()};
     this.cancels.push(await this.io.onDrop('meta',stopped));
     this.cancels.push(await this.io.onDrop('pointer',this.makePoint()));
   }
@@ -74,21 +74,23 @@ export class Session {
     const {view}=this.adapter.capture();
     if(!deck || view.deckId!==deck.manifest.id) throw Error('Choose a deck first.');
     this.busy=true; this.changed(); const lease=crypto.randomUUID();
+    let phase='Claiming the room';
     try {
       const claim={schemaVersion:1,presenterClientId:this.clientId,sessionId:lease,active:false,startedAt:this.io.time(),heartbeatAt:this.io.time(),endedAt:0,disconnectedAt:0};
       this.meta=await this.io.changeMeta(m=>held(m,this.now()) ? undefined : claim);
       this.lease=lease; this.sequence=0; this.revision=0;
-      await this.arm();
+      phase='Registering disconnect protection'; await this.arm();
       const batch={state:this.snapshot()};
       if(deck.slides) batch.deck={...deck,clientId:this.clientId,sessionId:lease};
-      await this.io.batch(batch);
+      phase='Publishing the deck and first slide'; await this.io.batch(batch);
+      phase='Activating the broadcast';
       this.meta=await this.ownedChange({active:true,heartbeatAt:this.io.time()});
       this.intent=true;
     } catch(e) {
       if(this.lease===lease && this.connected) {
         try {await this.ownedChange({active:false,endedAt:this.io.time()}); await this.disarm();} catch { /* The lease expires if ownership changed during setup. */ }
       }
-      this.release(); throw e;
+      this.release(); throw Error(phase+' failed. '+e.message,{cause:e});
     } finally { this.busy=false; this.changed(); }
   }
   async resume() {
