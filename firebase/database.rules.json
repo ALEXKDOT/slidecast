@@ -1,0 +1,172 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presentations": {
+      "main": {
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && ((newData.child('presenterClientId').val() == data.child('presenterClientId').val() && newData.child('sessionId').val() == data.child('sessionId').val() && newData.child('startedAt').val() == data.child('startedAt').val()) || ((!data.exists() || data.child('endedAt').val() > 0 || data.child('heartbeatAt').val() <= now - 18000) && newData.child('active').val() == false && newData.child('endedAt').val() == 0 && newData.child('disconnectedAt').val() == 0 && newData.child('startedAt').val() == now)) && (!newData.child('active').val() || (newData.child('endedAt').val() == 0 && root.child('presentations/main/state/sessionId').val() == newData.child('sessionId').val() && root.child('presentations/main/deck/manifest/id').isString()))",
+          ".validate": "newData.hasChildren(['schemaVersion', 'presenterClientId', 'sessionId', 'active', 'startedAt', 'heartbeatAt', 'endedAt', 'disconnectedAt'])",
+          "schemaVersion": {
+            ".validate": "newData.val() == 1"
+          },
+          "presenterClientId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "sessionId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "active": {
+            ".validate": "newData.isBoolean()"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "heartbeatAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "endedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "disconnectedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "state": {
+          ".read": true,
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000",
+          ".validate": "newData.hasChildren(['schemaVersion', 'clientId', 'sessionId', 'revision', 'updatedAt', 'siteStateJson', 'vertical', 'scrollAreasJson'])",
+          "schemaVersion": {
+            ".validate": "newData.val() == 1"
+          },
+          "clientId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "sessionId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "revision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "siteStateJson": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 512"
+          },
+          "vertical": {
+            ".validate": "newData.hasChildren(['anchorId', 'progress', 'fallbackRatio'])",
+            "anchorId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "progress": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            },
+            "fallbackRatio": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "scrollAreasJson": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 512"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "pointer": {
+          ".read": true,
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && (!newData.child('visible').val() || (root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000 && root.child('presentations/main/meta').child('active').val() == true))",
+          ".validate": "newData.hasChildren(['schemaVersion', 'clientId', 'sessionId', 'sequence', 'updatedAt', 'visible', 'xRatio', 'yRatio'])",
+          "schemaVersion": {
+            ".validate": "newData.val() == 1"
+          },
+          "clientId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "sessionId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "sequence": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+          },
+          "visible": {
+            ".validate": "newData.isBoolean()"
+          },
+          "xRatio": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "yRatio": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "deck": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && newData.exists() && newData.child('clientId').val() == root.child('presentations/main/meta').child('presenterClientId').val() && newData.child('sessionId').val() == root.child('presentations/main/meta').child('sessionId').val() && root.child('presentations/main/meta').child('endedAt').val() == 0 && root.child('presentations/main/meta').child('heartbeatAt').val() >= now - 18000 && root.child('presentations/main/meta').child('active').val() == false",
+          ".validate": "newData.hasChildren(['manifest', 'slides', 'clientId', 'sessionId'])",
+          "manifest": {
+            ".read": true,
+            ".validate": "newData.hasChildren(['id', 'title', 'format', 'count'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+            },
+            "format": {
+              ".validate": "newData.val() == 'PDF' || newData.val() == 'PPTX' || newData.val() == 'DEMO'"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 120"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "slides": {
+            ".validate": "newData.hasChild('p1')",
+            "$page": {
+              ".read": true,
+              ".validate": "$page.matches(/^p([1-9]|[1-9][0-9]|1[01][0-9]|120)$/) && newData.isString() && newData.val().length <= 10485760 && newData.val().beginsWith('data:image/webp;base64,')"
+            }
+          },
+          "clientId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "sessionId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "authChecks": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && auth.token.email != null && auth.token.email == root.child('config/presenterEmail').val() && auth.uid == $uid && newData.exists()",
+            ".validate": "newData.hasChildren(['clientId', 'checkedAt'])",
+            "clientId": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,80}$/)"
+            },
+            "checkedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 1000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
